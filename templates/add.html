@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Add Product | Stock Story{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="eyebrow">Create Product</p>
+  <h1>Add a new inventory item</h1>
+  <form id="add-form" class="form-grid">
+    <label>Barcode <input name="barcode" placeholder="e.g. 3274080005003"></label>
+    <label class="check"><input type="checkbox" name="use_openfoodfacts" value="true"> Pull details from OpenFoodFacts</label>
+    <label>Product Name <input name="product_name" required></label>
+    <label>Brand(s) <input name="brands"></label>
+    <label>Ingredients <textarea name="ingredients_text" rows="3"></textarea></label>
+    <label>Quantity <input name="quantity" placeholder="500 g"></label>
+    <label>NutriScore <input name="nutriscore_grade" placeholder="a/b/c/d/e"></label>
+    <label>Categories <input name="categories"></label>
+    <label>Countries <input name="countries"></label>
+    <button class="btn" type="submit">Create Product</button>
+  </form>
+  <p id="form-message" class="subtle"></p>
+</section>
+
+<script>
+  const form = document.getElementById("add-form");
+  const message = document.getElementById("form-message");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.textContent = "Saving product...";
+    const payload = Object.fromEntries(new FormData(form).entries());
+    if (!payload.use_openfoodfacts) {
+      delete payload.use_openfoodfacts;
+    }
+
+    const response = await fetch("/inventory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      message.textContent = data.error || "Failed to add product.";
+      return;
+    }
+    window.location.assign(`/inventory/${data.id}?view=html`);
+  });
+</script>
+{% endblock %}

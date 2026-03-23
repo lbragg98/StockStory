@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Product {{ product.id }} | Stock Story{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="eyebrow">Product Detail</p>
+  <h1>Edit item #{{ product.id }}</h1>
+  <form id="edit-form" class="form-grid">
+    <label>Barcode <input name="barcode" value="{{ product.code or '' }}"></label>
+    <label class="check"><input type="checkbox" name="use_openfoodfacts" value="true"> Refresh fields from OpenFoodFacts barcode</label>
+    <label>Product Name <input name="product_name" value="{{ product.product_name or '' }}"></label>
+    <label>Brand(s) <input name="brands" value="{{ product.brands or '' }}"></label>
+    <label>Ingredients <textarea name="ingredients_text" rows="3">{{ product.ingredients_text or '' }}</textarea></label>
+    <label>Quantity <input name="quantity" value="{{ product.quantity or '' }}"></label>
+    <label>NutriScore <input name="nutriscore_grade" value="{{ product.nutriscore_grade or '' }}"></label>
+    <label>Categories <input name="categories" value="{{ product.categories or '' }}"></label>
+    <label>Countries <input name="countries" value="{{ product.countries or '' }}"></label>
+    <div class="row">
+      <button class="btn" type="submit">Save Changes</button>
+      <button class="btn btn-danger" type="button" id="delete-btn">Delete Item</button>
+    </div>
+  </form>
+  <p id="item-message" class="subtle"></p>
+</section>
+
+<script>
+  const form = document.getElementById("edit-form");
+  const deleteBtn = document.getElementById("delete-btn");
+  const message = document.getElementById("item-message");
+  const productId = {{ product.id }};
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.textContent = "Updating product...";
+    const payload = Object.fromEntries(new FormData(form).entries());
+    if (!payload.use_openfoodfacts) {
+      delete payload.use_openfoodfacts;
+    }
+
+    const response = await fetch(`/inventory/${productId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      message.textContent = data.error || "Update failed.";
+      return;
+    }
+    message.textContent = "Saved successfully.";
+  });
+
+  deleteBtn.addEventListener("click", async () => {
+    if (!confirm("Delete this product from inventory?")) return;
+    const response = await fetch(`/inventory/${productId}`, { method: "DELETE" });
+    const data = await response.json();
+    if (!response.ok) {
+      message.textContent = data.error || "Delete failed.";
+      return;
+    }
+    window.location.assign("/inventory?view=html");
+  });
+</script>
+{% endblock %}

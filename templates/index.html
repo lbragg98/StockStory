@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Inventory | Stock Story{% endblock %}
+{% block content %}
+<section class="panel panel-intro">
+  <p class="eyebrow">Inventory Management</p>
+  <h1>Current products in stock</h1>
+  <p class="subtle">Use the API endpoint <code>/inventory</code> for raw JSON or manage products from this interface.</p>
+  <a class="btn" href="{{ url_for('add_page') }}">Add New Item</a>
+</section>
+
+<section class="grid">
+  {% for product in products %}
+  <article class="card">
+    <h2>{{ product.product_name or "Unnamed Product" }}</h2>
+    <p><strong>ID:</strong> {{ product.id }}</p>
+    <p><strong>Barcode:</strong> {{ product.code or "N/A" }}</p>
+    <p><strong>Brand:</strong> {{ product.brands or "N/A" }}</p>
+    <p><strong>NutriScore:</strong> {{ product.nutriscore_grade or "N/A" }}</p>
+    <a class="card-link" href="{{ url_for('inventory_item', product_id=product.id, view='html') }}">View and Edit</a>
+  </article>
+  {% else %}
+  <p class="subtle">No products in inventory.</p>
+  {% endfor %}
+</section>
+{% endblock %}
